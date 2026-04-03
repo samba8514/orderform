@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Order Form</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f0f2f5;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 24px 16px 48px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.10);
+      padding: 28px 24px;
+      width: 100%;
+      max-width: 480px;
+    }
+
+    h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #1a1a2e;
+      margin-bottom: 24px;
+      text-align: center;
+    }
+
+    .field {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #444;
+      margin-bottom: 6px;
+    }
+
+    label .optional {
+      font-weight: 400;
+      color: #9ca3af;
+      font-size: 0.78rem;
+      margin-left: 4px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 1rem;
+      color: #1a1a2e;
+      background: #fff;
+      appearance: none;
+      -webkit-appearance: none;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus {
+      border-color: #4f46e5;
+    }
+
+    input.error, select.error {
+      border-color: #ef4444;
+    }
+
+    .error-msg {
+      font-size: 0.78rem;
+      color: #ef4444;
+      margin-top: 4px;
+      display: none;
+    }
+
+    .error-msg.visible { display: block; }
+
+    .select-wrap {
+      position: relative;
+    }
+
+    .select-wrap::after {
+      content: "▾";
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      color: #6b7280;
+      font-size: 1rem;
+    }
+
+    /* Payment toggle */
+    .payment-toggle {
+      display: flex;
+      gap: 10px;
+    }
+
+    .payment-toggle input[type="radio"] {
+      display: none;
+    }
+
+    .payment-toggle label {
+      flex: 1;
+      text-align: center;
+      padding: 11px 8px;
+      border: 1.5px solid #d1d5db;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #6b7280;
+      transition: all 0.18s;
+      margin-bottom: 0;
+    }
+
+    .payment-toggle input[type="radio"]:checked + label {
+      border-color: #4f46e5;
+      background: #eef2ff;
+      color: #4f46e5;
+    }
+
+    .payment-toggle input#pay-paid:checked + label {
+      border-color: #22c55e;
+      background: #f0fdf4;
+      color: #16a34a;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, opacity 0.2s;
+    }
+
+    .btn-primary {
+      background: #4f46e5;
+      color: #fff;
+      margin-top: 8px;
+    }
+
+    .btn-primary:active { background: #3730a3; }
+
+    .btn-secondary {
+      background: #f3f4f6;
+      color: #374151;
+      margin-top: 10px;
+    }
+
+    .btn-secondary:active { background: #e5e7eb; }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    /* Screens */
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    /* Confirmation */
+    .product-image {
+      width: 100%;
+      max-height: 200px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .confirm-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 4px 0 24px;
+      font-size: 0.95rem;
+    }
+
+    .confirm-table tr td {
+      padding: 9px 6px;
+      border-bottom: 1px solid #f0f0f0;
+      vertical-align: top;
+    }
+
+    .confirm-table tr td:first-child {
+      color: #6b7280;
+      font-weight: 600;
+      width: 44%;
+    }
+
+    .confirm-table tr:last-child td { border-bottom: none; }
+
+    .price-highlight {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #4f46e5;
+    }
+
+    .badge-paid {
+      display: inline-block;
+      background: #f0fdf4;
+      color: #16a34a;
+      border: 1px solid #bbf7d0;
+      border-radius: 6px;
+      padding: 2px 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .badge-unpaid {
+      display: inline-block;
+      background: #fff7ed;
+      color: #c2410c;
+      border: 1px solid #fed7aa;
+      border-radius: 6px;
+      padding: 2px 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    /* Result screens */
+    .result-icon {
+      font-size: 3rem;
+      text-align: center;
+      margin: 8px 0 12px;
+    }
+
+    .result-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .result-body {
+      font-size: 0.92rem;
+      color: #6b7280;
+      text-align: center;
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+
+    .success .result-icon { color: #22c55e; }
+    .success .result-title { color: #15803d; }
+    .failure .result-icon { color: #ef4444; }
+    .failure .result-title { color: #b91c1c; }
+
+    .spinner {
+      display: inline-block;
+      width: 22px;
+      height: 22px;
+      border: 3px solid rgba(255,255,255,0.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 8px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+<div class="card">
+
+  <!-- FORM SCREEN -->
+  <div id="screen-form" class="screen active">
+    <h1>Place an Order</h1>
+
+    <form id="order-form" novalidate>
+      <div class="field">
+        <label for="name">Customer Name</label>
+        <input type="text" id="name" placeholder="Jane Smith" autocomplete="name" />
+        <div class="error-msg" id="err-name">Please enter your name.</div>
+      </div>
+
+      <div class="field">
+        <label for="phone">Phone Number <span class="optional">(optional)</span></label>
+        <input type="tel" id="phone" placeholder="+1 555 000 0000" autocomplete="tel" />
+        <div class="error-msg" id="err-phone">Please enter a valid phone number.</div>
+      </div>
+
+      <div class="field">
+        <label for="product">Product</label>
+        <div class="select-wrap">
+          <select id="product">
+            <option value="">— Select a product —</option>
+          </select>
+        </div>
+        <div class="error-msg" id="err-product">Please select a product.</div>
+      </div>
+
+      <div class="field">
+        <label for="size">Size</label>
+        <div class="select-wrap">
+          <select id="size" disabled>
+            <option value="">— Select a product first —</option>
+          </select>
+        </div>
+        <div class="error-msg" id="err-size">Please select a size.</div>
+      </div>
+
+      <div class="field">
+        <label>Payment Status</label>
+        <div class="payment-toggle">
+          <input type="radio" name="payment" id="pay-unpaid" value="Not Paid" checked />
+          <label for="pay-unpaid">Not Paid</label>
+          <input type="radio" name="payment" id="pay-paid" value="Paid" />
+          <label for="pay-paid">Paid</label>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-primary">Review Order</button>
+    </form>
+  </div>
+
+  <!-- CONFIRMATION SCREEN -->
+  <div id="screen-confirm" class="screen">
+    <h1>Confirm Order</h1>
+    <img id="c-product-image" class="product-image" alt="Product image" />
+    <table class="confirm-table">
+      <tr><td>Name</td><td id="c-name"></td></tr>
+      <tr><td>Phone</td><td id="c-phone"></td></tr>
+      <tr><td>Item #</td><td id="c-item-number"></td></tr>
+      <tr><td>Product</td><td id="c-product"></td></tr>
+      <tr><td>Size</td><td id="c-size"></td></tr>
+      <tr><td>Price</td><td><span id="c-price" class="price-highlight"></span></td></tr>
+      <tr><td>Payment</td><td id="c-payment"></td></tr>
+    </table>
+    <button id="btn-confirm" class="btn-primary">Confirm &amp; Save</button>
+    <button id="btn-back" class="btn-secondary">Back to Form</button>
+  </div>
+
+  <!-- SUBMITTING SCREEN -->
+  <div id="screen-submitting" class="screen">
+    <div class="result-icon" style="color:#4f46e5;">&#9203;</div>
+    <div class="result-title">Submitting&hellip;</div>
+    <div class="result-body">Please wait while your order is being saved.</div>
+  </div>
+
+  <!-- SUCCESS SCREEN -->
+  <div id="screen-success" class="screen success">
+    <div class="result-icon">&#10003;</div>
+    <div class="result-title">Order Saved!</div>
+    <div class="result-body">Your order has been received and saved successfully.</div>
+    <button id="btn-new" class="btn-primary">Place Another Order</button>
+  </div>
+
+  <!-- ERROR SCREEN -->
+  <div id="screen-error" class="screen failure">
+    <div class="result-icon">&#10007;</div>
+    <div class="result-title">Submission Failed</div>
+    <div class="result-body" id="error-detail">Something went wrong. Please try again.</div>
+    <button id="btn-retry" class="btn-primary">Try Again</button>
+    <button id="btn-retry-back" class="btn-secondary">Back to Form</button>
+  </div>
+
+</div>
+
+<script>
+  // ─────────────────────────────────────────────
+  // CONFIG — paste your Apps Script Web App URL here
+  // ─────────────────────────────────────────────
+  const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwCMK9QMEocTypgljT6A90gaUtxdhVKDbtlyVkgpQYGRlIUom7wASXI-5kWBvRGpGtT4A/exec";
+
+  // ─────────────────────────────────────────────
+  // DOM refs
+  // ─────────────────────────────────────────────
+  const screens = {
+    form:       document.getElementById("screen-form"),
+    confirm:    document.getElementById("screen-confirm"),
+    submitting: document.getElementById("screen-submitting"),
+    success:    document.getElementById("screen-success"),
+    error:      document.getElementById("screen-error")
+  };
+
+  const productSel = document.getElementById("product");
+  const sizeSel    = document.getElementById("size");
+
+  // ─────────────────────────────────────────────
+  // Product data — loaded from Google Sheet at startup
+  // ─────────────────────────────────────────────
+  let PRODUCTS = {};
+
+  function populateProductDropdown() {
+    productSel.innerHTML = '<option value="">— Select a product —</option>';
+    for (const [num, data] of Object.entries(PRODUCTS)) {
+      const opt = document.createElement("option");
+      opt.value = num;
+      opt.textContent = `${num} — ${data.name}`;
+      productSel.appendChild(opt);
+    }
+  }
+
+  async function loadProducts() {
+    productSel.disabled = true;
+    productSel.innerHTML = '<option value="">Loading products…</option>';
+    try {
+      const res  = await fetch(APPS_SCRIPT_URL);
+      const json = await res.json();
+      if (json.status === "ok" && json.products) {
+        PRODUCTS = json.products;
+        populateProductDropdown();
+      } else {
+        throw new Error(json.message || "Could not load products.");
+      }
+    } catch (err) {
+      productSel.innerHTML = '<option value="">Failed to load — reload page</option>';
+      console.error("Product load error:", err);
+    } finally {
+      productSel.disabled = false;
+    }
+  }
+
+  loadProducts();
+
+  // ─────────────────────────────────────────────
+  // Populate sizes when product changes
+  // ─────────────────────────────────────────────
+  productSel.addEventListener("change", () => {
+    const num = productSel.value;
+    sizeSel.innerHTML = "";
+
+    if (!num) {
+      sizeSel.disabled = true;
+      sizeSel.innerHTML = '<option value="">— Select a product first —</option>';
+      return;
+    }
+
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = "— Select a size —";
+    sizeSel.appendChild(placeholder);
+
+    for (const [label, price] of Object.entries(PRODUCTS[num].sizes)) {
+      const opt = document.createElement("option");
+      opt.value = label;
+      opt.dataset.price = price;
+      opt.textContent = `${label} — $${price}`;
+      sizeSel.appendChild(opt);
+    }
+
+    sizeSel.disabled = false;
+    clearError("product");
+  });
+
+  sizeSel.addEventListener("change", () => clearError("size"));
+
+  // ─────────────────────────────────────────────
+  // Screen helper
+  // ─────────────────────────────────────────────
+  function showScreen(name) {
+    for (const s of Object.values(screens)) s.classList.remove("active");
+    screens[name].classList.add("active");
+    window.scrollTo(0, 0);
+  }
+
+  // ─────────────────────────────────────────────
+  // Validation helpers
+  // ─────────────────────────────────────────────
+  function showError(field, msg) {
+    const errEl   = document.getElementById(`err-${field}`);
+    const inputEl = document.getElementById(field);
+    if (msg) errEl.textContent = msg;
+    errEl.classList.add("visible");
+    inputEl.classList.add("error");
+  }
+
+  function clearError(field) {
+    const errEl   = document.getElementById(`err-${field}`);
+    const inputEl = document.getElementById(field);
+    if (errEl)   errEl.classList.remove("visible");
+    if (inputEl) inputEl.classList.remove("error");
+  }
+
+  function validateForm() {
+    let valid = true;
+    const name  = document.getElementById("name").value.trim();
+    const phone = document.getElementById("phone").value.trim();
+    const prod  = productSel.value;
+    const size  = sizeSel.value;
+
+    clearError("name"); clearError("phone");
+    clearError("product"); clearError("size");
+
+    if (!name) { showError("name", "Please enter your name."); valid = false; }
+
+    // Phone is optional — only validate format if something was typed
+    if (phone && !/^\+?[\d\s\-().]{7,}$/.test(phone)) {
+      showError("phone", "Please enter a valid phone number."); valid = false;
+    }
+
+    if (!prod) { showError("product", "Please select a product."); valid = false; }
+    if (!size) { showError("size", "Please select a size."); valid = false; }
+
+    return valid;
+  }
+
+  // ─────────────────────────────────────────────
+  // Form submit → confirmation screen
+  // ─────────────────────────────────────────────
+  document.getElementById("order-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!validateForm()) return;
+
+    const prodNum   = productSel.value;
+    const prodData  = PRODUCTS[prodNum];
+    const size      = sizeSel.value;
+    const price     = prodData.sizes[size];
+    const payment   = document.querySelector('input[name="payment"]:checked').value;
+    const phone     = document.getElementById("phone").value.trim();
+
+    document.getElementById("c-name").textContent        = document.getElementById("name").value.trim();
+    document.getElementById("c-phone").textContent       = phone || "—";
+    document.getElementById("c-item-number").textContent = prodNum;
+    document.getElementById("c-product").textContent     = prodData.name;
+    document.getElementById("c-size").textContent        = size;
+    document.getElementById("c-price").textContent       = `$${price}`;
+
+    // Payment badge
+    const payEl = document.getElementById("c-payment");
+    payEl.innerHTML = payment === "Paid"
+      ? '<span class="badge-paid">Paid</span>'
+      : '<span class="badge-unpaid">Not Paid</span>';
+
+    // Product image (if available)
+    const imgEl = document.getElementById("c-product-image");
+    if (prodData.imageUrl) {
+      imgEl.src   = prodData.imageUrl;
+      imgEl.style.display = "block";
+    } else {
+      imgEl.style.display = "none";
+    }
+
+    showScreen("confirm");
+  });
+
+  // ─────────────────────────────────────────────
+  // Back button
+  // ─────────────────────────────────────────────
+  document.getElementById("btn-back").addEventListener("click", () => showScreen("form"));
+  document.getElementById("btn-retry-back").addEventListener("click", () => showScreen("form"));
+
+  // ─────────────────────────────────────────────
+  // Confirm & Save → POST to Apps Script
+  // ─────────────────────────────────────────────
+  document.getElementById("btn-confirm").addEventListener("click", async () => {
+    showScreen("submitting");
+
+    const prodNum  = productSel.value;
+    const prodName = PRODUCTS[prodNum].name;
+    const size     = sizeSel.value;
+    const price    = PRODUCTS[prodNum].sizes[size];
+    const payment  = document.querySelector('input[name="payment"]:checked').value;
+
+    const payload = {
+      timestamp:   new Date().toISOString(),
+      name:        document.getElementById("name").value.trim(),
+      phone:       document.getElementById("phone").value.trim() || "",
+      itemNumber:  prodNum,
+      productName: prodName,
+      size:        size,
+      price:       price,
+      payment:     payment
+    };
+
+    try {
+      const res = await fetch(APPS_SCRIPT_URL, {
+        method:  "POST",
+        headers: { "Content-Type": "text/plain" },
+        body:    JSON.stringify(payload)
+      });
+
+      const text = await res.text();
+      let json;
+      try { json = JSON.parse(text); } catch { json = {}; }
+
+      if (res.ok && json.status !== "error") {
+        showScreen("success");
+      } else {
+        throw new Error(json.message || `Server returned ${res.status}`);
+      }
+    } catch (err) {
+      document.getElementById("error-detail").textContent =
+        `Error: ${err.message}. Please check your connection and try again.`;
+      showScreen("error");
+    }
+  });
+
+  // ─────────────────────────────────────────────
+  // Retry
+  // ─────────────────────────────────────────────
+  document.getElementById("btn-retry").addEventListener("click", () => showScreen("confirm"));
+
+  // ─────────────────────────────────────────────
+  // New order — reset form
+  // ─────────────────────────────────────────────
+  document.getElementById("btn-new").addEventListener("click", () => {
+    document.getElementById("order-form").reset();
+    sizeSel.disabled = true;
+    sizeSel.innerHTML = '<option value="">— Select a product first —</option>';
+    showScreen("form");
+  });
+</script>
+</body>
+</html>
